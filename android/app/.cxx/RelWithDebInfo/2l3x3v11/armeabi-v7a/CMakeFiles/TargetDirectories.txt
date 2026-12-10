@@ -1,0 +1,3 @@
+/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/.cxx/RelWithDebInfo/2l3x3v11/armeabi-v7a/CMakeFiles/rootcheck.dir
+/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/.cxx/RelWithDebInfo/2l3x3v11/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/.cxx/RelWithDebInfo/2l3x3v11/armeabi-v7a/CMakeFiles/rebuild_cache.dir

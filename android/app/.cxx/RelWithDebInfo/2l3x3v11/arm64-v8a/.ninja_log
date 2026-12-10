@@ -1,0 +1,12 @@
+# ninja log v5
+0	139	1796799188650860320	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	5622f93a16adcaea
+139	217	1796799188727986813	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/RelWithDebInfo/2l3x3v11/obj/arm64-v8a/librootcheck.so	17166a7756ba5a3d
+0	13	0	clean	ae0acb62e51dddf
+1	382	1796799869152384921	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	5622f93a16adcaea
+383	768	1796799869537713391	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/RelWithDebInfo/2l3x3v11/obj/arm64-v8a/librootcheck.so	17166a7756ba5a3d
+0	10	0	clean	ae0acb62e51dddf
+1	362	1796800176724520176	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	5622f93a16adcaea
+362	776	1796800177137847202	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/RelWithDebInfo/2l3x3v11/obj/arm64-v8a/librootcheck.so	17166a7756ba5a3d
+0	14	0	clean	ae0acb62e51dddf
+0	620	1796800269228522648	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	5622f93a16adcaea
+620	1114	1796800269723771203	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/RelWithDebInfo/2l3x3v11/obj/arm64-v8a/librootcheck.so	17166a7756ba5a3d

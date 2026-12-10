@@ -1,0 +1,184 @@
+================================================================================
+ANDROID 16 (API 36) & 16 KB MEMORY PAGE SIZE COMPLIANCE UPGRADE GUIDE
+================================================================================
+
+PROJECT: MarkOne (and_ios_embeded_app)
+DATE: 2026-10-01
+TARGET SDK: 36 (Android 16)
+
+--------------------------------------------------------------------------------
+1. BACKGROUND & PROBLEM DESCRIPTION
+--------------------------------------------------------------------------------
+Google Play Policy Requirement:
+- Apps updating on Google Play must target Android 16 (API level 36) or higher.
+- In addition, all apps targeting Android 15 (API 35) or higher must support
+  16 KB memory page sizes for all 64-bit native (.so) shared libraries.
+
+Why it was failing:
+- The project was previously running React Native 0.73.6 with Android Gradle Plugin (AGP) 8.2.1 and NDK 25.1.
+- React Native 0.73.6 pre-compiled C++ binaries (Hermes, ReactAndroid, JSI, Folly, libc++_shared) were built with legacy 4 KB ELF page alignment.
+- When targetSdkVersion was bumped to 36, Google Play's automated binary verification rejected the .aab bundle with:
+  "Error: Your app does not support 16 KB memory page sizes."
+
+Solution Applied:
+- Upgraded the React Native stack to 0.77.3 (Meta's official release introducing native 16 KB alignment out of the box).
+- Upgraded Android Gradle Plugin to 8.7.2 (exceeding Google's 8.5.1+ requirement).
+- Upgraded Gradle to 8.11.1.
+- Upgraded NDK to 27.1.12297006 (NDK r27b).
+- Upgraded Android Build Tools to 35.0.0.
+- Modernized autolinking configuration for React Native 0.77+.
+
+--------------------------------------------------------------------------------
+2. COMMANDS AND PACKAGES INSTALLED
+--------------------------------------------------------------------------------
+Working Directory:
+  cd /Users/kunjalthorat/MK/P3/and_ios_embeded_app
+
+Step 1: Install upgraded React Native core & compatible peer dependencies:
+  npm install --save \
+    react-native@0.77.3 \
+    react@18.3.1 \
+    react-native-safe-area-context@latest \
+    react-native-webview@latest \
+    @react-native/babel-preset@0.77.3 \
+    @react-native/metro-config@0.77.3 \
+    @react-native/typescript-config@0.77.3
+
+Step 2: Install the React Native Community CLI:
+  npm install --save-dev @react-native-community/cli@latest
+
+Step 3: Clean and build the release bundle:
+  cd android
+  ./gradlew clean bundleRelease
+
+--------------------------------------------------------------------------------
+3. EXACT FILE-BY-FILE CHANGES
+--------------------------------------------------------------------------------
+
+[FILE 1] package.json
+Location: and_ios_embeded_app/package.json
+Changes:
+  - "react": "18.2.0" -> "18.3.1"
+  - "react-native": "0.73.6" -> "0.77.3"
+  - "react-native-safe-area-context": "^4.9.0" -> "^5.10.1"
+  - "react-native-webview": "^13.8.6" -> "^14.0.1"
+  - "@react-native/babel-preset": "0.73.21" -> "0.77.3"
+  - "@react-native/metro-config": "0.73.5" -> "0.77.3"
+  - "@react-native/typescript-config": "0.73.1" -> "0.77.3"
+  - Added devDependency: "@react-native-community/cli": "^15.1.3"
+
+--------------------------------------------------------------------------------
+[FILE 2] android/gradle/wrapper/gradle-wrapper.properties
+Location: and_ios_embeded_app/android/gradle/wrapper/gradle-wrapper.properties
+Changes:
+  - Upgraded Gradle distribution URL from 8.5 to 8.11.1:
+    Before:
+      distributionUrl=https\://services.gradle.org/distributions/gradle-8.5-bin.zip
+    After:
+      distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+
+--------------------------------------------------------------------------------
+[FILE 3] android/build.gradle (Root Level)
+Location: and_ios_embeded_app/android/build.gradle
+Changes:
+  - In buildscript.ext:
+      buildToolsVersion = "35.0.0"       (was "34.0.0")
+      compileSdkVersion = 36
+      targetSdkVersion  = 36
+      ndkVersion        = "27.1.12297006" (was "25.1.8937393")
+      kotlinVersion     = "2.0.21"        (was "1.9.22")
+  - In buildscript.dependencies:
+      classpath("com.android.tools.build:gradle:8.7.2") (was 8.2.1)
+      classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+      classpath("com.facebook.react:react-native-gradle-plugin") (added for 0.77)
+
+--------------------------------------------------------------------------------
+[FILE 4] android/settings.gradle
+Location: and_ios_embeded_app/android/settings.gradle
+Changes:
+  - Migrated from legacy native_modules.gradle to modern RNGP autolinking:
+    Before:
+      pluginManagement {
+          repositories { google(); mavenCentral(); gradlePluginPortal() }
+          includeBuild("../node_modules/@react-native/gradle-plugin")
+      }
+      rootProject.name = 'MarkOne'
+      apply from: file("../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesSettingsGradle(settings)
+      include ':app'
+
+    After:
+      pluginManagement {
+          includeBuild("../node_modules/@react-native/gradle-plugin")
+      }
+      plugins {
+          id("com.facebook.react.settings")
+      }
+      extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+          ex.autolinkLibrariesFromCommand()
+      }
+      rootProject.name = 'MarkOne'
+      include ':app'
+      includeBuild("../node_modules/@react-native/gradle-plugin")
+
+--------------------------------------------------------------------------------
+[FILE 5] android/app/build.gradle
+Location: and_ios_embeded_app/android/app/build.gradle
+Changes:
+  - In react {} block:
+      Added: autolinkLibrariesWithApp()
+  - In android {} block:
+      ndkVersion "27.1.12297006"
+      buildToolsVersion "35.0.0"
+      compileSdkVersion 36
+  - In defaultConfig {} block:
+      targetSdkVersion 36
+      versionCode 11
+      versionName "1.1.1"
+  - At bottom of file:
+      Removed obsolete legacy script:
+      apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
+
+--------------------------------------------------------------------------------
+[FILE 6] android/app/src/main/AndroidManifest.xml
+Location: and_ios_embeded_app/android/app/src/main/AndroidManifest.xml
+Changes:
+  - In <application ...>:
+      Added: android:extractNativeLibs="false"
+      (Required so Android 15/16 loads native .so files directly on 16 KB boundaries)
+
+--------------------------------------------------------------------------------
+4. VERIFICATION & VALIDATION RESULTS
+--------------------------------------------------------------------------------
+1. Native ELF 16 KB Page Alignment:
+   Tested using Google's official AOSP check_elf_alignment.sh script:
+     base/lib/arm64-v8a/libjsi.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libnative-filters.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libfbjni.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libhermestooling.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libnative-imagetranscoder.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libimagepipeline.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libhermes.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libc++_shared.so: ALIGNED (2**14)
+     base/lib/arm64-v8a/libreactnative.so: ALIGNED (2**14)
+   Result: ALL 64-bit native libraries meet or exceed 16 KB alignment.
+
+2. AAB BundleConfig Alignment:
+   Inspected BundleConfig.pb inside app-release.aab:
+   Confirmed: Contains PAGE_ALIGNMENT_16K tag.
+
+3. Signature:
+   Tested with jarsigner:
+   Confirmed: Valid signature using markone-release.keystore (expires 2054).
+
+--------------------------------------------------------------------------------
+5. GENERATED ARTIFACT FOR PLAY STORE
+--------------------------------------------------------------------------------
+Path:
+  and_ios_embeded_app/android/app/build/outputs/bundle/release/app-release.aab
+
+Specifications:
+  - Target SDK: 36 (Android 16)
+  - Version Code: 11
+  - Version Name: 1.1.1
+  - 16 KB Memory Page Size Support: YES (Fully Compliant)
+================================================================================

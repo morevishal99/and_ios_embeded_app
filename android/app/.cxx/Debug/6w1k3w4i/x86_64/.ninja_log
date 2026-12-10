@@ -1,0 +1,11 @@
+# ninja log v5
+0	29	1796464792338509013	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	dabeca8372116fd9
+30	63	1796464792371533394	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/Debug/6w1k3w4i/obj/x86_64/librootcheck.so	e47ec17e10c053ec
+0	4	0	clean	ae0acb62e51dddf
+0	4	0	clean	ae0acb62e51dddf
+1	36	1796466001833244321	CMakeFiles/rootcheck.dir/rootcheck.cpp.o	dabeca8372116fd9
+37	89	1796466001885983693	/Users/kunjalthorat/MK/P3/and_ios_embeded_app/android/app/build/intermediates/cxx/Debug/6w1k3w4i/obj/x86_64/librootcheck.so	e47ec17e10c053ec
+0	10	0	clean	ae0acb62e51dddf
+0	11	0	clean	ae0acb62e51dddf
+0	10	0	clean	ae0acb62e51dddf
+0	10	0	clean	ae0acb62e51dddf

@@ -1,4 +1,5 @@
 #import "AppDelegate.h"
+#import "SSLPinning.h"
 
 #import <AVFoundation/AVFoundation.h>
 #import <CoreLocation/CoreLocation.h>
@@ -21,6 +22,7 @@
   // They will be passed down to the ViewController used by React Native.
   self.initialProps = @{};
   self.dependencyProvider = [RCTAppDependencyProvider new];
+  [MarkOneSSLPinning installWKWebViewPinning];
 
   BOOL success = [super application:application
       didFinishLaunchingWithOptions:launchOptions];

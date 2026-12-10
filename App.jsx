@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   View,
@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
+import { checkRootStatus } from './rootDetection';
 
 const { FileDownloadModule } = NativeModules;
 // Universal Login URL: The web application determines the client dynamically (Auxilo, Sangli DCC, etc.) post-login.
@@ -563,6 +564,35 @@ function MainApp() {
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [isOfflineModeActive, setIsOfflineModeActive] = useState(false);
+  const [securityStatus, setSecurityStatus] = useState(
+    Platform.OS === 'android' ? 'checking' : 'safe'
+  );
+  const [securityReason, setSecurityReason] = useState(null);
+
+  const runSecurityCheck = useCallback(async () => {
+    if (Platform.OS !== 'android') {
+      setSecurityStatus('safe');
+      return;
+    }
+    setSecurityStatus('checking');
+    setSecurityReason(null);
+    try {
+      const rooted = await checkRootStatus();
+      if (rooted) {
+        setSecurityReason('rooted');
+        setSecurityStatus('blocked');
+      } else {
+        setSecurityStatus('safe');
+      }
+    } catch (_error) {
+      setSecurityReason('check_failed');
+      setSecurityStatus('blocked');
+    }
+  }, []);
+
+  useEffect(() => {
+    runSecurityCheck();
+  }, [runSecurityCheck]);
 
   // True only when the top frame is genuinely on Microsoft's OAuth login page
   const [inMicrosoftAuth, setInMicrosoftAuth] = useState(false);
@@ -827,8 +857,44 @@ function MainApp() {
     >
       <StatusBar barStyle="light-content" backgroundColor="#0F172A" translucent={false} />
 
-      {/* When connection fails and user hasn't approved offline mode yet, prompt them */}
-      {hasError && !isOfflineModeActive ? (
+      {/* Block app execution until root check passes */}
+      {securityStatus === 'checking' ? (
+        <View style={styles.staticSplashOverlay}>
+          <Image source={LOGO_IMG} style={styles.staticSplashLogo} resizeMode="contain" />
+        </View>
+      ) : securityStatus === 'blocked' ? (
+        <View style={styles.errorContainer}>
+          <View style={styles.errorIconWrapper}>
+            <Text style={styles.errorIcon}>🛡️</Text>
+          </View>
+          <Text style={styles.errorTitle}>
+            {securityReason === 'rooted' ? 'Security Alert' : 'Security Verification Failed'}
+          </Text>
+          <Text style={styles.errorMessage}>
+            {securityReason === 'rooted'
+              ? 'This device appears to be rooted. For security reasons, Mark One cannot run on rooted devices.'
+              : 'Unable to verify device security integrity. Mark One cannot continue without completing this check.'}
+          </Text>
+          <View style={styles.buttonRow}>
+            {securityReason !== 'rooted' && (
+              <TouchableOpacity
+                style={[styles.actionButton, styles.retryButton]}
+                onPress={runSecurityCheck}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={[styles.actionButton, styles.offlineButton]}
+              onPress={() => BackHandler.exitApp()}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.offlineButtonText}>Exit App</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : hasError && !isOfflineModeActive ? (
         <View style={styles.errorContainer}>
           <View style={styles.errorIconWrapper}>
             <Text style={styles.errorIcon}>📡</Text>

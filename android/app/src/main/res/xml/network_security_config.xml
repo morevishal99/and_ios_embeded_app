@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Primary Mark One UAT & API domains (*.markytics.ai behind Cloudflare / Google Trust Services) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">markytics.ai</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <pin-set expiration="2027-12-31">
+            <!-- Leaf: CN=markytics.ai (expires Feb 15 2027) -->
+            <pin digest="SHA-256">VarLalTEth1Vd0ZtI9pp74OvBdP01TcygLpCO8kPEio=</pin>
+            <!-- Intermediate: CN=WE1, O=Google Trust Services (expires Feb 20 2029) -->
+            <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
+            <!-- Intermediate/Root: CN=GTS Root R4, O=Google Trust Services LLC (expires Jan 28 2028) -->
+            <pin digest="SHA-256">mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!-- Production domain (present in App.jsx as commented-out LOGIN_URL) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">markone.markytics.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+        <pin-set expiration="2027-12-31">
+            <!-- Leaf: CN=markytics.com (expires Jan 22 2027) -->
+            <pin digest="SHA-256">5RrJIaR9A3y+3eIgAEtuHkNdn3fn0R7DPxfGXvXSUNA=</pin>
+            <!-- Intermediate: CN=WE1, O=Google Trust Services (expires Feb 20 2029) -->
+            <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
+            <!-- Intermediate/Root: CN=GTS Root R4, O=Google Trust Services LLC (expires Jan 28 2028) -->
+            <pin digest="SHA-256">mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!-- System CAs only (excludes user-installed MITM certificates) and no cleartext traffic -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
