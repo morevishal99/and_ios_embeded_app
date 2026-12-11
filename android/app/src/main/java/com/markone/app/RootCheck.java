@@ -1,8 +1,10 @@
 package com.markone.app;
 
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Debug;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -52,12 +54,23 @@ public final class RootCheck {
         "com.thirdparty.superuser",
         "com.yellowes.su",
         "me.weishu.kernelsu",
-        "me.bmax.apatch"
+        "me.bmax.apatch",
+        "com.saurik.substrate",
+        "de.robv.android.xposed.installer",
+        "org.lsposed.manager"
     };
 
     private RootCheck() {}
 
     private static native boolean isNativeRooted();
+    private static native boolean isNativeTampered(boolean checkDebugger);
+
+    public static boolean isNativeIntegrityCompromised() {
+        if (!NATIVE_LOADED) {
+            return true;
+        }
+        return isNativeRooted() || isNativeTampered(true);
+    }
 
     public static boolean isDeviceRooted(Context context) {
         if (context == null) {
@@ -67,7 +80,14 @@ public final class RootCheck {
             throw new IllegalStateException("Native root check library failed to load.", NATIVE_LOAD_ERROR);
         }
 
+        boolean isRelease = (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0;
         if (isNativeRooted()) {
+            return true;
+        }
+        if (isNativeTampered(isRelease)) {
+            return true;
+        }
+        if (isRelease && (Debug.isDebuggerConnected() || Debug.waitingForDebugger())) {
             return true;
         }
         if (hasRootFiles()) {

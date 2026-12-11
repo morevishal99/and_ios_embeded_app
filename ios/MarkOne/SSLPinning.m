@@ -61,8 +61,8 @@ static IMP gOriginalWebViewAuthChallengeIMP = NULL;
     return aiPins;
   }
 
-  // Production domain: markone.markytics.com
-  if ([normalized isEqualToString:@"markone.markytics.com"]) {
+  // Production & client domains: *.markytics.com (Cloudflare/GTS + Let's Encrypt/ISRG)
+  if ([normalized isEqualToString:@"markytics.com"] || [normalized hasSuffix:@".markytics.com"]) {
     static NSSet<NSString *> *prodPins = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -70,6 +70,10 @@ static IMP gOriginalWebViewAuthChallengeIMP = NULL;
           @"sha256/5RrJIaR9A3y+3eIgAEtuHkNdn3fn0R7DPxfGXvXSUNA=", // Leaf CN=markytics.com
           @"sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=", // Backup: GTS WE1
           @"sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=", // Backup: GTS Root R4
+          @"sha256/F/NkYgHn7p9MvP7tYXl/9Cp/po1cMLCsEa5APxiKJkA=", // Leaf CN=auxilo.markytics.com
+          @"sha256/s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=", // Let's Encrypt YE2
+          @"sha256/sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=", // ISRG Root YE
+          @"sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=", // ISRG Root X2
           nil];
     });
     return prodPins;

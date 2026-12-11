@@ -16,19 +16,27 @@
         </pin-set>
     </domain-config>
 
-    <!-- Production domain (present in App.jsx as commented-out LOGIN_URL) -->
+    <!-- Production & client domains (*.markytics.com: Cloudflare/GTS + Let's Encrypt/ISRG) -->
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="false">markone.markytics.com</domain>
+        <domain includeSubdomains="true">markytics.com</domain>
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
         <pin-set expiration="2027-12-31">
-            <!-- Leaf: CN=markytics.com (expires Jan 22 2027) -->
+            <!-- Leaf: CN=markytics.com (Cloudflare / GTS) -->
             <pin digest="SHA-256">5RrJIaR9A3y+3eIgAEtuHkNdn3fn0R7DPxfGXvXSUNA=</pin>
-            <!-- Intermediate: CN=WE1, O=Google Trust Services (expires Feb 20 2029) -->
+            <!-- Intermediate: CN=WE1, O=Google Trust Services -->
             <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
-            <!-- Intermediate/Root: CN=GTS Root R4, O=Google Trust Services LLC (expires Jan 28 2028) -->
+            <!-- Root: CN=GTS Root R4, O=Google Trust Services LLC -->
             <pin digest="SHA-256">mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=</pin>
+            <!-- Leaf: CN=auxilo.markytics.com (Let's Encrypt) -->
+            <pin digest="SHA-256">F/NkYgHn7p9MvP7tYXl/9Cp/po1cMLCsEa5APxiKJkA=</pin>
+            <!-- Intermediate: CN=YE2, O=Let's Encrypt -->
+            <pin digest="SHA-256">s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=</pin>
+            <!-- Intermediate/Root: CN=Root YE, O=ISRG -->
+            <pin digest="SHA-256">sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=</pin>
+            <!-- Root: CN=ISRG Root X2, O=Internet Security Research Group -->
+            <pin digest="SHA-256">diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=</pin>
         </pin-set>
     </domain-config>
 
