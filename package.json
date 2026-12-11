@@ -9,7 +9,7 @@
     "build:apk": "cd android && gradlew assembleRelease",
     "build:debug": "cd android && gradlew assembleDebug",
     "build:bundle": "cd android && ./gradlew clean bundleRelease",
-    "postinstall": "node scripts/patch-metro.js"
+    "postinstall": "node scripts/patch-metro.js && node scripts/patch-tls.js"
   },
   "dependencies": {
     "react": "^18.3.1",

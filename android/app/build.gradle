@@ -66,3 +66,65 @@ dependencies {
     implementation("com.facebook.react:hermes-android")
 }
 
+import com.android.build.api.instrumentation.AsmClassVisitorFactory
+import com.android.build.api.instrumentation.ClassContext
+import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.InstrumentationParameters
+import com.android.build.api.instrumentation.InstrumentationScope
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+
+abstract class HardenTlsSocketFactoryVisitorFactory implements AsmClassVisitorFactory<InstrumentationParameters.None> {
+    @Override
+    ClassVisitor createClassVisitor(ClassContext classContext, ClassVisitor nextClassVisitor) {
+        return new ClassVisitor(Opcodes.ASM9, nextClassVisitor) {
+            @Override
+            MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                MethodVisitor mv = super.visitMethod(access, name, descriptor, signature, exceptions)
+                if (name == "<init>") {
+                    return new MethodVisitor(Opcodes.ASM9, mv) {
+                        @Override
+                        void visitLdcInsn(Object value) {
+                            if ("TLS" == value) {
+                                super.visitLdcInsn("TLSv1.2")
+                            } else {
+                                super.visitLdcInsn(value)
+                            }
+                        }
+                    }
+                }
+                if (name == "enableTLSOnSocket") {
+                    return new MethodVisitor(Opcodes.ASM9, mv) {
+                        @Override
+                        void visitLdcInsn(Object value) {
+                            if ("TLSv1" == value) {
+                                super.visitLdcInsn("TLSv1.2")
+                            } else if ("TLSv1.1" == value) {
+                                super.visitLdcInsn("TLSv1.3")
+                            } else {
+                                super.visitLdcInsn(value)
+                            }
+                        }
+                    }
+                }
+                return mv
+            }
+        }
+    }
+
+    @Override
+    boolean isInstrumentable(ClassData classData) {
+        return classData.className == "com.facebook.react.modules.network.TLSSocketFactory"
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.instrumentation.transformClassesWith(
+            HardenTlsSocketFactoryVisitorFactory.class,
+            InstrumentationScope.ALL
+        ) {}
+    }
+}
+
